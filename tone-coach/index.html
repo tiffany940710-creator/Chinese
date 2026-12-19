@@ -1,0 +1,30 @@
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(page_title="教材比對資料庫", page_icon="📊")
+st.title("📊 教材比對資料庫（國教院 TBCL 分級示範）")
+
+# 示範詞彙等級表（可擴充為完整國教院 CSV）
+tbcl_dict = {
+    "你好": 1, "謝謝": 1, "喜歡": 1, "咖啡": 1, "買": 1, "去": 1, "今天": 1, "天氣": 1,
+    "順便": 2, "決定": 2, "準備": 2, "介紹": 2, "方便": 2, "習慣": 2, "影響": 3,
+    "預約": 3, "劃位": 4, "效率": 4, "溝通": 3, "永續": 5, "議題": 5
+}
+
+text = st.text_area("貼上待檢測的課文或對話：", "今天天氣很好，我去買咖啡，順便幫你預約餐廳和劃位。")
+target_level = st.slider("設定學習者目標等級（TBCL 1–7）", 1, 7, 2)
+
+if st.button("開始比對", type="primary"):
+    found = []
+    for word, lvl in tbcl_dict.items():
+        if word in text:
+            status = "超綱詞 ⚠️" if lvl > target_level else "符合等級 ✅"
+            found.append({"詞彙": word, "TBCL 等級": lvl, "狀態": status})
+    if found:
+        df = pd.DataFrame(found).sort_values("TBCL 等級", ascending=False)
+        st.dataframe(df, use_container_width=True)
+        st.metric("超綱詞數量", int((df["TBCL 等級"] > target_level).sum()))
+    else:
+        st.info("示範詞庫中未匹配到詞彙，請輸入包含範例詞的句子。")
+
+st.markdown("[🔗 前往國家教育研究院臺灣華語文能力基準 (TBCL) 官方查詢](https://coct.naer.edu.tw/)")
