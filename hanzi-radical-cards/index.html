@@ -1,0 +1,46 @@
+import streamlit as st
+import matplotlib.pyplot as plt
+import numpy as np
+
+st.set_page_config(page_title="聲調與連讀變調視覺化教練", page_icon="🎵")
+st.title("🎵 聲調與連讀變調視覺化教練")
+st.caption("解決 L2 華語學習者在三聲連讀與「一、不」變調上的聽說痛點。")
+
+phrase = st.selectbox("選擇常見變調例句", [
+    "你好 (nǐ hǎo → ní hǎo)",
+    "不好 (bù hǎo → bú hǎo / 四聲前)",
+    "不對 (bù duì → bú duì)",
+    "一杯 (yī bēi → yì bēi)",
+    "一定 (yī dìng → yí dìng)"
+])
+
+def get_contour(tone):
+    x = np.linspace(0, 1, 20)
+    if tone == 1: return np.full_like(x, 5.0)
+    if tone == 2: return 3.0 + 2.0 * x
+    if tone == 3: return 2.0 - 1.0 * np.sin(np.pi * x) + 1.5 * x**2
+    if tone == 4: return 5.0 - 4.0 * x
+    return np.full_like(x, 3.0)
+
+mapping = {
+    "你好": ([3, 3], [2, 3], "三聲＋三聲 → 前字變二聲（陽平）"),
+    "不好": ([4, 3], [4, 3], "「不」在非四聲前讀原調四聲（半三聲配合）"),
+    "不對": ([4, 4], [2, 4], "「不」在四聲前變二聲 (bú duì)"),
+    "一杯": ([1, 1], [4, 1], "「一」在非四聲前變四聲 (yì bēi)"),
+    "一定": ([1, 4], [2, 4], "「一」在四聲前變二聲 (yí dìng)"),
+}
+
+key = phrase.split()[0]
+orig, actual, rule = mapping[key]
+st.info(f"**變調規則**：{rule}")
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+for ax, tones, title in zip(axes, [orig, actual], ["Original Tones", "Actual Spoken Tones"]):
+    for i, t in enumerate(tones):
+        ax.plot(np.linspace(i * 1.2, i * 1.2 + 1, 20), get_contour(t), linewidth=3, label=f"Syl {i+1}: T{t}")
+    ax.set_ylim(0.5, 5.5)
+    ax.set_title(title)
+    ax.set_ylabel("Pitch (1-5)")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+st.pyplot(fig)
