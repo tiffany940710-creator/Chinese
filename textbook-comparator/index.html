@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>漢字部件拆解與記憶卡生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
+      <h1 class="text-2xl font-bold text-rose-700">漢 漢字部件拆解與記憶卡生成器</h1>
+      <p class="text-sm text-slate-500">輸入想教學的漢字（內建常見高頻形聲字與易混淆字庫，可自由擴充）。</p>
+      <div class="flex gap-3">
+        <input id="chars" type="text" value="請清情晴精" class="flex-1 border rounded-lg p-2.5 text-lg tracking-widest">
+        <button onclick="renderCards()" class="bg-rose-600 text-white px-6 rounded-lg font-medium hover:bg-rose-700">生成部件卡</button>
+      </div>
+    </div>
+    <div id="cards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+  </div>
+
+  <script>
+    const db = {
+      '請': { radical: '言 (讠)', sound: '青 (qīng)', meaning: '與「說話、請求」有關', pair: '清、情' },
+      '清': { radical: '氵 (水)', sound: '青 (qīng)', meaning: '與「水、乾淨」有關', pair: '請、晴' },
+      '情': { radical: '忄 (心)', sound: '青 (qīng)', meaning: '與「情緒、心理」有關', pair: '請、精' },
+      '晴': { radical: '日', sound: '青 (qīng)', meaning: '與「太陽、天氣」有關', pair: '睛、清' },
+      '精': { radical: '米', sound: '青 (qīng)', meaning: '與「細緻、精華」有關', pair: '情、請' },
+      '媽': { radical: '女', sound: '馬 (mǎ)', meaning: '女性親屬（母親）', pair: '嗎、罵' },
+      '嗎': { radical: '口', sound: '馬 (mǎ)', meaning: '疑問語氣助詞', pair: '媽、罵' }
+    };
+
+    function renderCards() {
+      const chars = [...document.getElementById('chars').value.trim()].filter(c => c.trim());
+      document.getElementById('cards').innerHTML = chars.map(c => {
+        const info = db[c] || { radical: '（可自訂部首）', sound: '（可自訂聲符）', meaning: '請教師補充形義聯想', pair: '無' };
+        return `
+          <div class="bg-white rounded-2xl border p-5 shadow-sm text-center space-y-3">
+            <div class="w-20 h-20 mx-auto border-2 border-dashed border-rose-300 rounded-xl flex items-center justify-center text-5xl font-serif bg-rose-50/40">${c}</div>
+            <div class="text-left text-sm space-y-1.5 pt-2 border-t">
+              <p><span class="font-bold text-rose-600">形符：</span>${info.radical}</p>
+              <p><span class="font-bold text-indigo-600">聲符：</span>${info.sound}</p>
+              <p><span class="font-bold text-slate-700">意義：</span>${info.meaning}</p>
+              <p><span class="font-bold text-amber-600">形似字：</span>${info.pair}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    renderCards();
+  </script>
+</body>
+</html>
