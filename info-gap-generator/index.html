@@ -1,0 +1,25 @@
+import streamlit as st
+
+st.set_page_config(page_title="生詞示意表徵圖／影片生成器", page_icon="🎨")
+st.title("🎨 生詞示意表徵圖／影片生成器")
+st.caption("為生詞生成具象化的 AI 繪圖提示詞（Midjourney / Nano Banana）與短影音腳本。")
+
+word = st.text_input("目標生詞", "順便")
+meaning = st.text_input("簡短釋義", "在做某件事的同時，順道做另一件事 (by the way / while at it)")
+style = st.selectbox("視覺風格", ["扁平插畫風 (Flat Illustration)", "日系手繪水彩", "真實生活攝影", "可愛3D公仔"])
+
+if st.button("生成視覺提示詞與短影音腳本", type="primary"):
+    st.subheader("1. 示意表徵圖 AI 繪圖提示詞")
+    img_prompt = (
+        f"A clear, educational visual metaphor illustrating the Chinese vocabulary '{word}' "
+        f"({meaning}). Style: {style}. Minimalist background, easy for language learners "
+        f"to understand at a glance, no text inside the image, warm lighting."
+    )
+    st.code(img_prompt, language="text")
+
+    st.subheader("2. 15 秒短影音教學腳本")
+    st.markdown(f"""
+    - **0–3 秒（視覺鉤子）**：畫面顯示老師拿著咖啡準備出門，跳出大字「**{word}**」。
+    - **3–10 秒（情境示範）**：對話演繹「我要去超商，你要不要我**{word}**幫你買咖啡？」
+    - **10–15 秒（定格強化）**：畫面重複關鍵詞與拼音，搭配手勢強調語意。
+    """)
