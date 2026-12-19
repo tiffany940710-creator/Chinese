@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>語法點簡報製作提示詞生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+    <h1 class="text-2xl font-bold text-emerald-700">🧩 語法點簡報製作提示詞生成器</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">目標語法點</label>
+        <input id="grammar" type="text" value="不但……，而且……" class="w-full border rounded-lg p-2 text-sm">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">目標程度</label>
+        <select id="level" class="w-full border rounded-lg p-2 text-sm">
+          <option value="TBCL 1-2 / A1-A2">TBCL 1-2 / A1-A2</option>
+          <option value="TBCL 3 / B1" selected>TBCL 3 / B1</option>
+          <option value="TBCL 4+ / B2+">TBCL 4+ / B2+</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">教學情境 / 主題（選填）</label>
+      <input id="context" type="text" value="餐廳點餐與旅遊推薦" class="w-full border rounded-lg p-2 text-sm">
+    </div>
+    <button onclick="generate()" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-700 transition">生成語法簡報提示詞</button>
+    <div class="relative">
+      <textarea id="output" rows="11" readonly class="w-full bg-slate-900 text-slate-100 rounded-lg p-4 text-sm font-mono"></textarea>
+      <button onclick="copyText()" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded">複製提示詞</button>
+    </div>
+  </div>
+  <script>
+    function generate() {
+      const grammar = document.getElementById('grammar').value.trim();
+      const level = document.getElementById('level').value;
+      const context = document.getElementById('context').value.trim() || '日常生活';
+      const prompt = `請擔任華語教學專家，為【${level}】學習者製作「${grammar}」語法教學簡報大綱（情境主題：${context}）。
+
+請嚴格按照以下 6 頁教學流程（PPP / 任務型導向）輸出：
+- 第 1 頁【情境導入】：以一段簡短對話或情境問題引發學習動機，自然帶出「${grammar}」。
+- 第 2 頁【語法結構公式】：拆解主語、否定詞、副詞位置，提供清楚的句型公式（如 S + 不但...）。
+- 第 3 頁【精選例句】：提供 3 個由淺入深、符合 ${context} 的例句，附拼音與語意說明。
+- 第 4 頁【偏誤預警】：列出 L2 學習者最常見的 2 個錯誤句型（標記 *）與正確改寫對照。
+- 第 5 頁【控制練習】：設計 3 題填空或重組句子練習（附參考答案）。
+- 第 6 頁【溝通任務】：設計 1 個兩人一組的口說輸出活動，引導學生使用「${grammar}」。`;
+      document.getElementById('output').value = prompt;
+    }
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('output').value);
+      alert('已複製提示詞！');
+    }
+    generate();
+  </script>
+</body>
+</html>
