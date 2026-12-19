@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Gap 工作單生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .page-break { page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <div class="no-print bg-white rounded-2xl shadow-sm border p-6 space-y-4">
+      <h1 class="text-2xl font-bold text-amber-700">🗂️ Information Gap（資訊差）工作單生成器</h1>
+      <p class="text-sm text-slate-500">每行輸入一組資訊，格式為 <code>欄位名稱: 內容</code>，系統將自動交錯挖空產生 A/B 雙版本。</p>
+      <textarea id="raw" rows="6" class="w-full border rounded-lg p-3 text-sm font-mono">出發地點: 台北車站
+目的地: 台南
+發車時間: 上午 09:30
+抵達時間: 上午 11:15
+票價: 新台幣 1,350 元
+座位號碼: 7 車 12A</textarea>
+      <div class="flex gap-3">
+        <button onclick="generate()" class="flex-1 bg-amber-600 text-white py-2.5 rounded-lg font-medium hover:bg-amber-700">產生 A / B 工作單</button>
+        <button onclick="window.print()" class="px-6 bg-slate-800 text-white py-2.5 rounded-lg font-medium hover:bg-slate-900">列印 / 存為 PDF</button>
+      </div>
+    </div>
+
+    <div id="sheets" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </div>
+
+  <script>
+    function generate() {
+      const lines = document.getElementById('raw').value.split('\n').map(l => l.trim()).filter(l => l.includes(':') || l.includes('：'));
+      const items = lines.map(l => {
+        const sep = l.includes(':') ? ':' : '：';
+        const idx = l.indexOf(sep);
+        return { key: l.slice(0, idx).trim(), val: l.slice(idx + 1).trim() };
+      });
+
+      const buildSheet = (label, isA) => {
+        const rows = items.map((it, i) => {
+          const hide = isA ? (i % 2 === 1) : (i % 2 === 0);
+          return `
+            <tr class="border-b">
+              <td class="py-3 px-4 font-medium bg-slate-50 w-1/3">${it.key}</td>
+              <td class="py-3 px-4">${hide ? '<span class="text-slate-400 italic">（請詢問同學並填入答案）____________</span>' : `<span class="font-bold text-slate-900">${it.val}</span>`}</td>
+            </tr>`;
+        }).join('');
+        return `
+          <div class="bg-white rounded-xl border-2 border-slate-800 p-5 shadow-sm page-break">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-slate-200">
+              <h2 class="text-xl font-bold">Student ${label} 工作單</h2>
+              <span class="text-xs px-2 py-1 bg-slate-100 rounded">請勿讓對方看到你的紙</span>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">任務說明：請用中文向搭檔提問，補齊表格中的空白資訊。</p>
+            <table class="w-full border border-slate-300 text-sm">${rows}</table>
+          </div>`;
+      };
+
+      document.getElementById('sheets').innerHTML = buildSheet('A', true) + buildSheet('B', false);
+    }
+    generate();
+  </script>
+</body>
+</html>
