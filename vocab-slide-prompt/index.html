@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生詞簡報製作提示詞生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+    <h1 class="text-2xl font-bold text-indigo-700">📝 生詞簡報製作提示詞生成器</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">目標程度 (TBCL / TOCFL)</label>
+        <select id="level" class="w-full border rounded-lg p-2 text-sm">
+          <option value="TBCL 1 / A1 (入門級)">TBCL 1 / A1 (入門級)</option>
+          <option value="TBCL 2 / A2 (基礎級)">TBCL 2 / A2 (基礎級)</option>
+          <option value="TBCL 3 / B1 (進階級)" selected>TBCL 3 / B1 (進階級)</option>
+          <option value="TBCL 4-5 / B2 (高階級)">TBCL 4-5 / B2 (高階級)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">教學語言 / 媒介語</label>
+        <input id="lang" type="text" value="英文" class="w-full border rounded-lg p-2 text-sm">
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">生詞清單（每行一個詞）</label>
+      <textarea id="words" rows="4" class="w-full border rounded-lg p-2 text-sm" placeholder="例如：&#10;順便&#10;預約&#10;劃位">順便&#10;預約&#10;劃位</textarea>
+    </div>
+    <button onclick="generate()" class="w-full bg-indigo-600 text-white py-2.5 rounded-lg font-medium hover:bg-indigo-700 transition">生成簡報提示詞</button>
+    <div class="relative">
+      <textarea id="output" rows="10" readonly class="w-full bg-slate-900 text-slate-100 rounded-lg p-4 text-sm font-mono"></textarea>
+      <button onclick="copyText()" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded">複製提示詞</button>
+    </div>
+  </div>
+  <script>
+    function generate() {
+      const level = document.getElementById('level').value;
+      const lang = document.getElementById('lang').value.trim() || '英文';
+      const words = document.getElementById('words').value.split('\n').map(w => w.trim()).filter(Boolean);
+      const prompt = `請擔任專業對外華語教師，為【${level}】的學習者設計一份生詞教學簡報大綱（適用 Gamma / PowerPoint）。
+目標生詞：${words.join('、')}
+媒介語：${lang}
+
+每個生詞請提供以下 1 頁投影片內容：
+1. 【生詞與拼音】標示繁體漢字、漢語拼音、詞性、${lang}簡短釋義。
+2. 【情境視覺建議】建議搭配的圖片畫面或生活情境描述。
+3. 【例句設計】提供 2 個符合 ${level} 難度的生活化例句（附拼音與${lang}翻譯），並用粗體標示該生詞。
+4. 【常見搭配詞 / 辨析】列出 2 個高頻搭配詞或易混淆詞語提醒。
+5. 【即時口說提問】設計 1 個能讓學生立刻使用該生詞回答的互動問題。`;
+      document.getElementById('output').value = prompt;
+    }
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('output').value);
+      alert('已複製提示詞！');
+    }
+    generate();
+  </script>
+</body>
+</html>
